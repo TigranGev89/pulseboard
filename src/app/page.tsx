@@ -1,9 +1,11 @@
-import Link from 'next/link';
-import { getBookmarks, type Bookmark } from '@/lib/bookmarks';
-import { toggleReadAction } from '@/app/actions';
-import { AddBookmarkForm } from '@/components/AddBookmarkForm';
+import Link from "next/link";
+import { getBookmarks, type Bookmark } from "@/lib/bookmarks";
+import { toggleReadAction } from "@/app/actions";
+import { AddBookmarkForm } from "@/components/AddBookmarkForm";
 
-const TAGS = ['All', 'Next.js', 'TypeScript', 'System Design', 'Tools'];
+export const dynamic = "force-dynamic";
+
+const TAGS = ["All", "Next.js", "TypeScript", "System Design", "Tools"];
 
 export default async function HomePage({
   searchParams,
@@ -11,7 +13,7 @@ export default async function HomePage({
   searchParams: Promise<{ tag?: string }>;
 }) {
   const { tag } = await searchParams;
-  const activeTag = tag && TAGS.includes(tag) ? tag : 'All';
+  const activeTag = tag && TAGS.includes(tag) ? tag : "All";
   const bookmarks: Bookmark[] = await getBookmarks(activeTag);
 
   return (
@@ -36,11 +38,11 @@ export default async function HomePage({
           return (
             <Link
               key={item}
-              href={item === 'All' ? '/' : `/?tag=${encodeURIComponent(item)}`}
+              href={item === "All" ? "/" : `/?tag=${encodeURIComponent(item)}`}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 isActive
-                  ? 'bg-neutral-900 text-white'
-                  : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                  ? "bg-neutral-900 text-white"
+                  : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
               }`}
             >
               {item}
@@ -61,7 +63,7 @@ export default async function HomePage({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`font-medium hover:underline ${
-                  item.read ? 'text-neutral-400 line-through' : 'text-neutral-900'
+                  item.read ? "text-neutral-400 line-through" : "text-neutral-900"
                 }`}
               >
                 {item.title}
@@ -80,7 +82,7 @@ export default async function HomePage({
                 type="submit"
                 className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
               >
-                {item.read ? 'Mark unread' : 'Mark read'}
+                {item.read ? "Mark unread" : "Mark read"}
               </button>
             </form>
           </li>
