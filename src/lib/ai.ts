@@ -24,16 +24,70 @@ export type ChatResult = {
   reply: string | null;
 };
 
-function getModel() {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+/** Prefer Flash-Lite first — usually freer capacity than 3.8 Flash. */
+const DEFAULT_MODEL_CANDIDATES = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash-lite",
+] as const;
+
+function getApiKey(): string | null {
+  return process.env.GEMINI_API_KEY?.trim() || null;
+}
+
+function modelCandidates(): string[] {
+  const preferred = process.env.GEMINI_MODEL?.trim();
+  const list = preferred
+    ? [preferred, ...DEFAULT_MODEL_CANDIDATES.filter((item) => item !== preferred)]
+    : [...DEFAULT_MODEL_CANDIDATES];
+  return [...new Set(list)];
+}
+
+function isRetryableModelError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return (
+    message.includes("[503") ||
+    message.includes("[429") ||
+    message.includes("high demand") ||
+    message.includes("RESOURCE_EXHAUSTED") ||
+    message.includes("404 Not Found") ||
+    message.includes("no longer available")
+  );
+}
+
+async function generateText(prompt: string): Promise<{
+  text: string;
+  model: string;
+}> {
+  const apiKey = getApiKey();
   if (!apiKey) {
-    return null;
+    throw new Error("GEMINI_API_KEY is not configured");
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Free-tier friendly model name; override via env if Google renames it.
-  const modelName = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
-  return genAI.getGenerativeModel({ model: modelName });
+  const candidates = modelCandidates();
+  let lastError: unknown;
+
+  for (const modelName of candidates) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const result = await model.generateContent(prompt);
+      const text = result.response.text().trim();
+      if (!text) {
+        throw new Error(`Empty response from ${modelName}`);
+      }
+      return { text, model: modelName };
+    } catch (error) {
+      lastError = error;
+      if (!isRetryableModelError(error)) {
+        throw error;
+      }
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("All Gemini model candidates failed");
 }
 
 function extractJsonObject(text: string): Record<string, unknown> | null {
@@ -52,8 +106,9 @@ function extractJsonObject(text: string): Record<string, unknown> | null {
 
 function fallbackEnrichment(title: string, preferredTag?: string): AiEnrichment {
   const tag =
-    preferredTag &&
-    TAG_OPTIONS.includes(preferredTag as TagOption) ? preferredTag : "Tools";
+    preferredTag && TAG_OPTIONS.includes(preferredTag as TagOption)
+      ? preferredTag
+      : "Tools";
 
   return {
     tag,
@@ -62,7 +117,7 @@ function fallbackEnrichment(title: string, preferredTag?: string): AiEnrichment 
 }
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(getApiKey());
 }
 
 export async function enrichBookmarkWithAi(input: {
@@ -72,8 +127,7 @@ export async function enrichBookmarkWithAi(input: {
   description?: string;
   siteName?: string;
 }): Promise<AiEnrichment> {
-  const model = getModel();
-  if (!model) {
+  if (!getApiKey()) {
     return fallbackEnrichment(input.title, input.tag);
   }
 
@@ -95,8 +149,7 @@ export async function enrichBookmarkWithAi(input: {
       .filter(Boolean)
       .join("\n");
 
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const { text } = await generateText(prompt);
     const json = extractJsonObject(text);
 
     const summary =
@@ -131,7 +184,6 @@ export async function getReadingCoachAdvice(
     };
   }
 
-  const model = getModel();
   const localFallback: ReadingCoachResult = {
     recommendation: unread[0].title,
     reason:
@@ -140,7 +192,7 @@ export async function getReadingCoachAdvice(
     focus: `Start with the ${unread[0].tag} bookmark at the top of your list.`,
   };
 
-  if (!model) {
+  if (!getApiKey()) {
     return {
       ...localFallback,
       reason: `${localFallback.reason} Add a free GEMINI_API_KEY for smarter coaching.`,
@@ -165,8 +217,8 @@ export async function getReadingCoachAdvice(
       catalog,
     ].join("\n");
 
-    const result = await model.generateContent(prompt);
-    const json = extractJsonObject(result.response.text());
+    const { text } = await generateText(prompt);
+    const json = extractJsonObject(text);
 
     const recommendation =
       typeof json?.recommendation === "string" && json.recommendation.trim()
@@ -217,8 +269,7 @@ export async function chatAboutBookmarks(input: {
     };
   }
 
-  const model = getModel();
-  if (!model) {
+  if (!getApiKey()) {
     return {
       ok: false,
       message:
@@ -249,25 +300,25 @@ export async function chatAboutBookmarks(input: {
   ].join("\n");
 
   try {
-    const result = await model.generateContent(prompt);
-    const reply = result.response.text().trim();
-
-    if (!reply) {
-      return {
-        ok: false,
-        message: "Gemini returned an empty response. Try again in a moment.",
-        reply: null,
-      };
-    }
-
+    const { text, model } = await generateText(prompt);
     return {
       ok: true,
-      message: "Live reply from Gemini free tier.",
-      reply,
+      message: `Live reply from ${model}.`,
+      reply: text,
     };
   } catch (error) {
     const detail =
       error instanceof Error ? error.message : "Unknown Gemini API error";
+
+    if (isRetryableModelError(error)) {
+      return {
+        ok: false,
+        message:
+          "Gemini is busy right now (high demand). Wait ~20 seconds and try again — we already rotate free models automatically.",
+        reply: null,
+      };
+    }
+
     return {
       ok: false,
       message: `Gemini request failed: ${detail}`,

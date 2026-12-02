@@ -85,6 +85,12 @@ export async function getUnreadBookmarks(): Promise<Bookmark[]> {
   return items.filter((item) => !item.read);
 }
 
+export async function hasBookmarkUrl(url: string): Promise<boolean> {
+  const items = await ensureStore();
+  const normalized = normalizeUrl(url);
+  return items.some((item) => item.url === normalized);
+}
+
 export async function createBookmark(input: {
   title: string;
   url: string;
