@@ -1,1 +1,166 @@
 @import "tailwindcss";
+
+:root {
+  --pb-ink: #102a43;
+  --pb-ink-soft: #243b53;
+  --pb-signal: #0f9f8a;
+  --pb-signal-deep: #0b7c6b;
+  --pb-mist: #eef3f7;
+  --pb-paper: #f7fafc;
+  --pb-line: #d9e2ec;
+  --pb-muted: #627d98;
+  --pb-danger: #9b2226;
+  --pb-ok: #147d64;
+  --font-display: "Syne", sans-serif;
+  --font-body: "Manrope", sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --color-pb-ink: var(--pb-ink);
+  --color-pb-ink-soft: var(--pb-ink-soft);
+  --color-pb-signal: var(--pb-signal);
+  --color-pb-signal-deep: var(--pb-signal-deep);
+  --color-pb-mist: var(--pb-mist);
+  --color-pb-paper: var(--pb-paper);
+  --color-pb-line: var(--pb-line);
+  --color-pb-muted: var(--pb-muted);
+  --color-pb-danger: var(--pb-danger);
+  --color-pb-ok: var(--pb-ok);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--pb-ink);
+    background-color: var(--pb-mist);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% -10%, rgb(15 159 138 / 0.18), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 90% 0%, rgb(16 42 67 / 0.1), transparent 50%),
+      linear-gradient(var(--pb-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--pb-line) 1px, transparent 1px);
+    background-size: auto, auto, 28px 28px, 28px 28px;
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgb(15 159 138 / 0.25);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  /* Kill browser autofill yellow / default chrome */
+  input,
+  select,
+  textarea {
+    appearance: none;
+    -webkit-appearance: none;
+    background-clip: padding-box;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--pb-ink);
+    box-shadow: 0 0 0 1000px var(--pb-paper) inset;
+    transition: background-color 9999s ease-out;
+  }
+}
+
+@layer components {
+  .pb-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .pb-shell {
+    @apply mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12;
+  }
+
+  .pb-panel {
+    @apply border border-[var(--pb-line)] bg-[var(--pb-paper)]/90 backdrop-blur-sm;
+  }
+
+  .pb-field {
+    @apply w-full border border-[var(--pb-line)] bg-[var(--pb-paper)] px-3 py-2.5 text-sm text-[var(--pb-ink)] outline-none transition;
+  }
+
+  .pb-field:focus {
+    border-color: var(--pb-signal);
+    box-shadow: 0 0 0 3px rgb(15 159 138 / 0.18);
+  }
+
+  .pb-field:disabled {
+    @apply cursor-not-allowed opacity-55;
+  }
+
+  .pb-btn-primary {
+    @apply inline-flex items-center justify-center border border-[var(--pb-ink)] bg-[var(--pb-ink)] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--pb-ink-soft)] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .pb-btn-signal {
+    @apply inline-flex items-center justify-center border border-[var(--pb-signal-deep)] bg-[var(--pb-signal)] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--pb-signal-deep)] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .pb-btn-ghost {
+    @apply inline-flex items-center justify-center border border-[var(--pb-line)] bg-transparent px-3.5 py-2 text-sm font-semibold text-[var(--pb-ink-soft)] transition hover:border-[var(--pb-ink)] hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .pb-btn-danger {
+    @apply inline-flex items-center justify-center border border-[var(--pb-danger)]/30 bg-transparent px-3.5 py-2 text-sm font-semibold text-[var(--pb-danger)] transition hover:bg-[var(--pb-danger)]/8 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .pb-chip {
+    @apply inline-flex items-center border px-3 py-1.5 text-xs font-semibold tracking-wide transition;
+  }
+
+  .pb-chip-active {
+    @apply border-[var(--pb-ink)] bg-[var(--pb-ink)] text-white;
+  }
+
+  .pb-chip-idle {
+    @apply border-[var(--pb-line)] bg-[var(--pb-paper)]/80 text-[var(--pb-ink-soft)] hover:border-[var(--pb-ink)];
+  }
+
+  .pb-fade-up {
+    animation: pb-fade-up 0.55s ease-out both;
+  }
+
+  .pb-pulse-line {
+    animation: pb-pulse-line 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pb-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pb-pulse-line {
+  0%,
+  100% {
+    stroke-dashoffset: 24;
+    opacity: 0.7;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}

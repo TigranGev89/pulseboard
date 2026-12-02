@@ -6,6 +6,7 @@ import {
   deleteBookmark,
   getBookmarks,
   getUnreadBookmarks,
+  hasBookmarkUrl,
   refreshBookmarkMetadata,
   toggleBookmarkRead,
 } from "@/lib/bookmarks";
@@ -18,6 +19,7 @@ import {
   type ChatResult,
   type ReadingCoachResult,
 } from "@/lib/ai";
+import { EXAMPLE_LINKS } from "@/lib/examples";
 import { fetchPageMetadata } from "@/lib/metadata";
 
 export type ActionState = {
@@ -160,4 +162,95 @@ export async function chatAction(
 ): Promise<ChatResult> {
   const bookmarks = await getBookmarks("All");
   return chatAboutBookmarks({ question, history, bookmarks });
+}
+
+export async function loadExampleBookmarksAction(): Promise<ActionState> {
+  let added = 0;
+
+  for (const example of EXAMPLE_LINKS) {
+    if (await hasBookmarkUrl(example.url)) {
+      continue;
+    }
+
+    const live = await fetchPageMetadata(example.url);
+    let summary = live.description || example.blurb;
+    let tag = example.tag;
+
+    if (isAiConfigured()) {
+      const enrichment = await enrichBookmarkWithAi({
+        title: live.title,
+        url: example.url,
+        tag: example.tag,
+        description: live.description || example.blurb,
+        siteName: live.siteName,
+      });
+      summary = enrichment.summary;
+      tag = enrichment.tag as typeof example.tag;
+    }
+
+    await createBookmark({
+      title: live.title || example.url,
+      url: example.url,
+      tag,
+      summary,
+      description: live.description || example.blurb,
+      favicon: live.favicon,
+      siteName: live.siteName,
+    });
+    added += 1;
+  }
+
+  revalidatePath("/");
+
+  if (added === 0) {
+    return {
+      ok: true,
+      message: "Demo links are already in your queue.",
+    };
+  }
+
+  return {
+    ok: true,
+    message: `Loaded ${added} live demo link${added === 1 ? "" : "s"} into your queue.`,
+  };
+}
+
+export async function addExampleLinkAction(formData: FormData): Promise<void> {
+  const url = String(formData.get("url") ?? "").trim();
+  const tag = String(formData.get("tag") ?? "Tools").trim();
+  const blurb = String(formData.get("blurb") ?? "").trim();
+  if (!url) return;
+
+  if (await hasBookmarkUrl(url)) {
+    revalidatePath("/");
+    return;
+  }
+
+  const live = await fetchPageMetadata(url);
+  let summary = live.description || blurb;
+  let resolvedTag = tag;
+
+  if (isAiConfigured()) {
+    const enrichment = await enrichBookmarkWithAi({
+      title: live.title,
+      url,
+      tag,
+      description: live.description || blurb,
+      siteName: live.siteName,
+    });
+    summary = enrichment.summary;
+    resolvedTag = enrichment.tag;
+  }
+
+  await createBookmark({
+    title: live.title || url,
+    url,
+    tag: resolvedTag,
+    summary,
+    description: live.description || blurb,
+    favicon: live.favicon,
+    siteName: live.siteName,
+  });
+
+  revalidatePath("/");
 }

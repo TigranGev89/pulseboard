@@ -16,70 +16,85 @@ export function AddBookmarkForm({ aiEnabled }: { aiEnabled: boolean }) {
   );
 
   return (
-    <form
-      action={formAction}
-      className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4"
-    >
-      <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto_auto]">
-        <input
-          type="url"
-          name="url"
-          required
-          placeholder="https://example.com/article"
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
-        />
-        <input
-          type="text"
-          name="title"
-          placeholder="Title (optional — auto from live page)"
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
-        />
-        <select
-          name="tag"
-          defaultValue="Tools"
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900"
-        >
-          {TAG_OPTIONS.map((tag) => (
-            <option key={tag} value={tag}>
-              {tag}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60"
-        >
-          {pending ? "Fetching…" : "Add URL"}
-        </button>
+    <form action={formAction} className="pb-panel space-y-4 p-4 sm:p-5">
+      <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr_auto_auto]">
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--pb-muted)]">
+            URL
+          </span>
+          <input
+            type="url"
+            name="url"
+            required
+            autoComplete="off"
+            placeholder="https://docs.example.com/guide"
+            className="pb-field"
+          />
+        </label>
+
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--pb-muted)]">
+            Title (optional)
+          </span>
+          <input
+            type="text"
+            name="title"
+            autoComplete="off"
+            placeholder="Leave blank to use live page title"
+            className="pb-field"
+          />
+        </label>
+
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--pb-muted)]">
+            Tag
+          </span>
+          <select name="tag" defaultValue="Tools" className="pb-field">
+            {TAG_OPTIONS.map((tag) => (
+              <option key={tag} value={tag}>
+                {tag}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="flex items-end">
+          <button
+            type="submit"
+            disabled={pending}
+            className="pb-btn-signal w-full lg:w-auto"
+          >
+            {pending ? "Fetching…" : "Add URL"}
+          </button>
+        </div>
       </div>
 
-      <p className="text-xs text-neutral-500">
-        On save we fetch the live page (title, description, favicon) for free —
-        no hardcoded bookmark data and no paid metadata API.
+      <p className="text-xs leading-relaxed text-[var(--pb-muted)]">
+        On save we fetch the live page (title, description, favicon). No paid
+        metadata API and no hardcoded catalog.
       </p>
 
-      <label className="flex items-start gap-2 text-sm text-neutral-700">
+      <label className="flex items-start gap-2.5 text-sm text-[var(--pb-ink-soft)]">
         <input
           type="checkbox"
           name="useAi"
           defaultChecked={aiEnabled}
-          className="mt-0.5"
+          className="mt-1 h-4 w-4 border border-[var(--pb-line)] accent-[var(--pb-signal)]"
         />
         <span>
           AI enrich on save
-          <span className="block text-xs text-neutral-500">
+          <span className="mt-0.5 block text-xs text-[var(--pb-muted)]">
             {aiEnabled
               ? "Gemini summarizes using the live page metadata."
-              : "Add GEMINI_API_KEY in .env.local for AI. Live page fetch still works without it."}
+              : "Set GEMINI_API_KEY for AI. Live page fetch still works without it."}
           </span>
         </span>
       </label>
 
       {state.message ? (
         <p
-          className={`text-xs ${
-            state.ok ? "text-emerald-700" : "text-red-600"
+          className={`text-xs font-medium ${
+            state.ok ? "text-[var(--pb-ok)]" : "text-[var(--pb-danger)]"
           }`}
         >
           {state.message}

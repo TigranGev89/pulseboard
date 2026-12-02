@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": "1796207155560",
+    "title": "Installing with Vite - Installation",
+    "url": "https://tailwindcss.com/docs",
+    "tag": "Tools",
+    "read": false,
+    "summary": "Saved for later: Installing with Vite - Installation.",
+    "description": "Integrate Tailwind CSS with frameworks like Laravel, SvelteKit, React Router, and SolidJS.",
+    "favicon": "https://tailwindcss.com/favicons/apple-touch-icon.png?v=4",
+    "siteName": "tailwindcss.com",
+    "createdAt": "2026-12-02"
+  },
+  {
+    "id": "1796207149284",
+    "title": "GitHub - donnemartin/system-design-primer: Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.",
+    "url": "https://github.com/donnemartin/system-design-primer",
+    "tag": "System Design",
+    "read": false,
+    "summary": "Saved for later: GitHub - donnemartin/system-design-primer: Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards..",
+    "description": "Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards. - donnemartin/system-design-primer",
+    "favicon": "https://github.githubassets.com/favicons/favicon",
+    "siteName": "GitHub",
+    "createdAt": "2026-12-02"
+  },
+  {
+    "id": "1796207142399",
+    "title": "Handbook - The TypeScript Handbook",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "tag": "TypeScript",
+    "read": false,
+    "summary": "Saved for later: Handbook - The TypeScript Handbook.",
+    "description": "Your first step to learn TypeScript",
+    "favicon": "https://www.typescriptlang.org/favicon-32x32.png?v=8944a05a8b601855de116c8a56d3b3ae",
+    "siteName": "typescriptlang.org",
+    "createdAt": "2026-12-02"
+  },
+  {
+    "id": "1796207100461",
+    "title": "App Router",
+    "url": "https://nextjs.org/docs/app",
+    "tag": "Next.js",
+    "read": false,
+    "summary": "Saved for later: App Router.",
+    "description": "The App Router is a file-system based router that uses React&#x27;s latest features such as Server Components, Suspense, Server Functions, and more.",
+    "favicon": "https://nextjs.org/favicon.ico?favicon.38folom4sz_yx.ico",
+    "siteName": "nextjs.org",
+    "createdAt": "2026-12-02"
+  }
+]

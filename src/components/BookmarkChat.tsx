@@ -20,8 +20,7 @@ export function BookmarkChat({ aiEnabled }: { aiEnabled: boolean }) {
     const trimmed = question.trim();
     if (!trimmed || pending) return;
 
-    const nextHistory = [...messages, { role: "user" as const, content: trimmed }];
-    setMessages(nextHistory);
+    setMessages((current) => [...current, { role: "user", content: trimmed }]);
     setInput("");
     setError("");
 
@@ -40,24 +39,24 @@ export function BookmarkChat({ aiEnabled }: { aiEnabled: boolean }) {
   }
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4">
+    <section className="pb-panel flex flex-col p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pb-muted)]">
             PulseBot
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-neutral-900">
-            Chat about your reading queue
+          <h2 className="pb-display mt-1 text-xl font-bold text-[var(--pb-ink)]">
+            Chat about your queue
           </h2>
-          <p className="mt-1 text-sm text-neutral-600">
-            Live Gemini answers grounded in your current bookmarks — not hardcoded replies.
+          <p className="mt-1 text-sm text-[var(--pb-muted)]">
+            Live Gemini answers grounded in your current bookmarks.
           </p>
         </div>
         <span
-          className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+          className={`border px-2.5 py-1 text-xs font-semibold tracking-wide ${
             aiEnabled
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-amber-50 text-amber-800"
+              ? "border-[var(--pb-ok)]/30 bg-[var(--pb-ok)]/10 text-[var(--pb-ok)]"
+              : "border-amber-700/20 bg-amber-50 text-amber-900"
           }`}
         >
           {aiEnabled ? "Gemini connected" : "API key required"}
@@ -65,36 +64,26 @@ export function BookmarkChat({ aiEnabled }: { aiEnabled: boolean }) {
       </div>
 
       {!aiEnabled ? (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          Create a free key at{" "}
-          <a
-            href="https://aistudio.google.com/apikey"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium underline"
-          >
-            Google AI Studio
-          </a>
-          , add <code className="rounded bg-white px-1">GEMINI_API_KEY</code> to{" "}
-          <code className="rounded bg-white px-1">.env.local</code>, restart{" "}
-          <code className="rounded bg-white px-1">npm run dev</code>. Chat stays
-          disabled until then — no fake answers.
+        <div className="mt-4 border border-amber-700/20 bg-amber-50 p-3 text-sm text-amber-950">
+          Add <code className="bg-white px-1">GEMINI_API_KEY</code> locally or in
+          Vercel env, then redeploy/restart. Chat stays off until then — no fake
+          answers.
         </div>
       ) : null}
 
-      <div className="mt-4 max-h-80 space-y-3 overflow-y-auto rounded-lg bg-neutral-50 p-3">
+      <div className="mt-4 max-h-72 flex-1 space-y-3 overflow-y-auto border border-[var(--pb-line)] bg-[var(--pb-mist)]/60 p-3">
         {messages.length === 0 ? (
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-[var(--pb-muted)]">
             Ask anything about your queue. Try a starter below.
           </p>
         ) : (
           messages.map((message, index) => (
             <div
               key={`${message.role}-${index}`}
-              className={`rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
+              className={`px-3 py-2 text-sm whitespace-pre-wrap ${
                 message.role === "user"
-                  ? "ml-8 bg-neutral-900 text-white"
-                  : "mr-8 bg-white text-neutral-800 border border-neutral-200"
+                  ? "ml-6 bg-[var(--pb-ink)] text-white"
+                  : "mr-6 border border-[var(--pb-line)] bg-white text-[var(--pb-ink-soft)]"
               }`}
             >
               {message.content}
@@ -102,11 +91,13 @@ export function BookmarkChat({ aiEnabled }: { aiEnabled: boolean }) {
           ))
         )}
         {pending ? (
-          <p className="text-xs text-neutral-500">Gemini is thinking…</p>
+          <p className="text-xs text-[var(--pb-muted)]">Gemini is thinking…</p>
         ) : null}
       </div>
 
-      {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
+      {error ? (
+        <p className="mt-2 text-xs font-medium text-[var(--pb-danger)]">{error}</p>
+      ) : null}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {STARTERS.map((starter) => (
@@ -115,7 +106,7 @@ export function BookmarkChat({ aiEnabled }: { aiEnabled: boolean }) {
             type="button"
             disabled={!aiEnabled || pending}
             onClick={() => send(starter)}
-            className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+            className="pb-chip pb-chip-idle disabled:opacity-45"
           >
             {starter}
           </button>
@@ -133,17 +124,16 @@ export function BookmarkChat({ aiEnabled }: { aiEnabled: boolean }) {
           value={input}
           onChange={(event) => setInput(event.target.value)}
           disabled={!aiEnabled || pending}
+          autoComplete="off"
           placeholder={
-            aiEnabled
-              ? "Ask about your bookmarks…"
-              : "Set GEMINI_API_KEY to chat"
+            aiEnabled ? "Ask about your bookmarks…" : "Set GEMINI_API_KEY to chat"
           }
-          className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 disabled:bg-neutral-100"
+          className="pb-field min-w-0 flex-1"
         />
         <button
           type="submit"
           disabled={!aiEnabled || pending || !input.trim()}
-          className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          className="pb-btn-primary"
         >
           Send
         </button>

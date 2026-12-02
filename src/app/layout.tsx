@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
+import { Manrope, Syne } from "next/font/google";
 import "./globals.css";
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "PulseBoard — AI Engineering Reading Queue",
   description:
-    "Personal engineering bookmarks with free-tier Gemini coaching, Server Actions, and JSON persistence.",
+    "PulseBoard helps engineers save live links, enrich them with Gemini, and decide what to read next.",
 };
 
 export default function RootLayout({
@@ -13,10 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${syne.variable} ${manrope.variable}`}>
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }
