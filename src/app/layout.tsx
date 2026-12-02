@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PulseBoard — Engineering Bookmarks & Reading Queue",
-  description: "Curated engineering links built with Next.js App Router and Server Actions.",
+  title: "PulseBoard — AI Engineering Reading Queue",
+  description:
+    "Personal engineering bookmarks with free-tier Gemini coaching, Server Actions, and JSON persistence.",
 };
 
 export default function RootLayout({

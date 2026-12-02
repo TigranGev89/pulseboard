@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PulseBoard
 
-## Getting Started
+Personal engineering reading queue built with **Next.js App Router**, **Server Actions**, free **JSON file persistence**, and optional **Gemini AI** (free tier).
 
-First, run the development server:
+## Features
+
+- Save bookmarks with tags and read/unread state
+- Delete bookmarks
+- Persist data to `data/bookmarks.json` (local) — zero paid services
+- **Live URL metadata** on save/refresh: real page title, description, favicon (plain `fetch`, no paid API, no hardcoded catalog)
+- AI enrich on save: one-line summary + tag suggestion from live page data
+- AI reading coach: recommends what to read next from your unread queue
+- **PulseBot chatbot**: live Gemini chat grounded in your current bookmarks (no hardcoded replies)
+
+## Stack
+
+- Next.js 16 + React 19 + TypeScript
+- Tailwind CSS v4
+- `@google/generative-ai` (Gemini free tier)
+- File-based store (no paid database)
+
+## Free AI API (required for real chat)
+
+PulseBoard uses **Google Gemini** free tier — no credit card required for the free quota.
+
+1. Create a free key: [Google AI Studio](https://aistudio.google.com/apikey)
+2. Put it in `.env.local` (never commit this file):
+
+```bash
+GEMINI_API_KEY=your_key_here
+# optional: GEMINI_MODEL=gemini-3.8-flash
+```
+
+Without a key, the bookmark UI still works. **Chat stays disabled** on purpose — it will not invent fake answers.
+
+Other free options you could swap in later: Groq (free Llama keys), or local Ollama (fully offline).
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Add your free `GEMINI_API_KEY`, then:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- On Vercel, the writable store uses `/tmp` (ephemeral across cold starts). Fine for demos.
+- For durable free hosting later, swap the JSON store for a free DB (Neon / Turso free tiers) — same Server Action API.
+- Set `GEMINI_API_KEY` in the host’s environment variables.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+npm run typecheck
+npm run ci          # lint + typecheck + build (same as GitHub Actions)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## CI & automations (free)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+GitHub Actions runs on every push/PR to `main`:
 
-## Deploy on Vercel
+1. `npm ci`
+2. `npm run lint`
+3. `npm run typecheck`
+4. `npm run build`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Files:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `.github/workflows/ci.yml` — quality gate
+- `.github/dependabot.yml` — weekly npm + Actions update PRs
+
+No paid CI plan needed for public/personal repos on GitHub’s free minutes.
+
+Optional later (still free-tier friendly):
+
+- Vercel Git integration auto-deploys `main` / preview PRs
+- Add Playwright smoke tests into the same workflow
+- Cursor Automations for scheduled reviews (separate from GitHub CI)
+
+After you push these files with your personal account, open the **Actions** tab on GitHub to confirm the first green run.
